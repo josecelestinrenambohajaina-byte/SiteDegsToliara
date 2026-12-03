@@ -1,0 +1,11 @@
+
+services:
+  site-degs-toliara:
+    image: nginx:alpine
+    container_name: site-degs-toliara
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./style.css:/usr/share/nginx/html/style.css:ro
