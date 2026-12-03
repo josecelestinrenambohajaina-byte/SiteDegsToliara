@@ -20,6 +20,7 @@ pipeline {
                     test -f index.html
                     test -f style.css
                     test -f compose.yaml
+                    test -f nginx/default.conf
                     echo "Verification des fichiers reussie"
                 '''
             }
@@ -44,7 +45,7 @@ pipeline {
                         ssh ${SERVER} "
                             cd ${APP_DIR} &&
                             docker compose config -q &&
-                            docker compose up -d &&
+                            docker compose up -d --force-recreate &&
                             docker compose ps
                         "
                     '''
@@ -58,10 +59,23 @@ pipeline {
                     sh '''
                         ssh ${SERVER} \
                           "curl -fsS http://127.0.0.1:8081/ > /dev/null"
+
+                        ssh ${SERVER} \
+                          "curl -kfsS https://127.0.0.1:8443/ > /dev/null"
+
                         echo "SiteDegsToliara deploye avec succes"
                     '''
                 }
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'DEPLOIEMENT REUSSI'
+        }
+        failure {
+            echo 'ECHEC DU DEPLOIEMENT'
         }
     }
 }
