@@ -30,7 +30,7 @@ pipeline {
             steps {
                 sshagent(credentials: ['ubuntu-ssh']) {
                     sh '''
-                        rsync -az --delete \
+                        rsync -rlz --delete \
                           --exclude='.git' \
                           ./ ${SERVER}:${APP_DIR}/
                     '''
