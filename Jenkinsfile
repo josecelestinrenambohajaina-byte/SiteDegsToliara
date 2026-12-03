@@ -57,7 +57,7 @@ pipeline {
                 sshagent(credentials: ['ubuntu-ssh']) {
                     sh '''
                         ssh ${SERVER} \
-                          "curl -fsS http://127.0.0.1:8082/ > /dev/null"
+                          "curl -fsS http://127.0.0.1:8081/ > /dev/null"
                         echo "SiteDegsToliara deploye avec succes"
                     '''
                 }
