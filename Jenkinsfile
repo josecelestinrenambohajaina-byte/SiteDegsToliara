@@ -26,32 +26,35 @@ pipeline {
             }
         }
 
+
         stage('Transfert vers Ubuntu') {
             steps {
                 sshagent(credentials: ['ubuntu-ssh']) {
                     sh '''
-                        rsync -rlz --delete \
-                          --exclude='.git' \
-                          ./ ${SERVER}:${APP_DIR}/
+                        rsync -rlz --inplace \
+                        --exclude='.git' \
+                        ./ ${SERVER}:${APP_DIR}/
                     '''
                 }
             }
         }
+
+
 
         stage('Deploiement Docker') {
             steps {
                 sshagent(credentials: ['ubuntu-ssh']) {
                     sh '''
                         ssh ${SERVER} "
-                            cd ${APP_DIR} &&
-                            docker compose config -q &&
-                            docker compose up -d --force-recreate &&
-                            docker compose ps
+                            docker exec site-degs-toliara nginx -t &&
+                            docker exec site-degs-toliara nginx -s reload &&
+                            docker ps --filter name=site-degs-toliara
                         "
                     '''
                 }
             }
         }
+
 
         stage('Verification du site') {
             steps {
